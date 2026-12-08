@@ -7,11 +7,11 @@ import { ProgressSpinnerMode } from '@angular/material/progress-spinner';
   styleUrl: './news.component.scss'
 })
 export class NewsComponent implements OnInit {
-  API_KEY: String = 'YLOYYPLC8FAKSOSJ';
-  url =
-    'https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=AAPL&apikey=' +
-    this.API_KEY;
-  public newsJson = [];
+  // Spaceflight News API: kostenlos, ohne API-Key, CORS offen.
+  // (Alpha Vantage NEWS_SENTIMENT ist inzwischen nur noch im Bezahl-Abo verfügbar.)
+  url = 'https://api.spaceflightnewsapi.net/v4/articles/?limit=12';
+  public error = false;
+  public newsJson: any[] = [];
   public loading = true;
 
   @ViewChild('title') title!: ElementRef;
@@ -26,9 +26,20 @@ export class NewsComponent implements OnInit {
    *
    */
   async loadNews() {
-    let response = await fetch(this.url);
-    let responseAsJson = await response.json();
-    this.newsJson = responseAsJson['feed'];
+    try {
+      const response = await fetch(this.url);
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const responseAsJson = await response.json();
+      this.newsJson = responseAsJson['results'].map((article: any) => ({
+        title: article.title,
+        source: article.news_site,
+        banner_image: article.image_url,
+        summary: article.summary,
+        url: article.url,
+      }));
+    } catch {
+      this.error = true;
+    }
     this.loading = false;
   }
 }

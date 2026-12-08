@@ -1,4 +1,5 @@
 <div class="app-container" [class.finished-loading]="!loading">
+    <p class="news-error" *ngIf="error">News konnten gerade nicht geladen werden. Bitte später erneut versuchen.</p>
     <div class="news-container" *ngIf="!loading">
       <mat-card class="example-card mat-card" *ngFor="let news of newsJson">
         <mat-card-header>
